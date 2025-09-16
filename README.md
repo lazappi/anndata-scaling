@@ -16,3 +16,9 @@ python scripts/generate_h5ads.py
 bash scripts/load_python.sh
 bash scripts/load_r.sh
 ```
+
+3. Measure in-memory size
+
+```shell
+python inmemory_python.py
+```
