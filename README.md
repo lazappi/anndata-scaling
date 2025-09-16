@@ -9,3 +9,9 @@ Compare the scaling of Python and R `AnnData` implementations
 ```shell
 python scripts/generate_h5ads.py
 ```
+
+2. Measure load peak memory (Python)
+
+```shell
+bash scripts/python_load.sh
+```
