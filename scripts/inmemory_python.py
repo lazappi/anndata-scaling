@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import csv
+import sys
 import traceback
 from pathlib import Path
 
 import anndata as ad
-from pympler import asizeof
 
 MANIFEST = Path("data/manifest.tsv")
 OUT = Path("results/inmemory_python.tsv")
@@ -35,7 +35,7 @@ def main() -> int:
 
             try:
                 adata = ad.read_h5ad(filepath)
-                size_kb = asizeof.asizeof(adata) / 1000.0
+                size_kb = sys.getsizeof(adata) / 1000.0
                 if size_kb >= 10:
                     size_out = f"{int(size_kb)}"
                 else:
