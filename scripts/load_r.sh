@@ -31,7 +31,7 @@ tail -n +2 "$MANIFEST" | while IFS=$'\t' read -r filename _series _n_obs _n_vars
 
   # Run Rscript to load the file; use /usr/bin/time to measure peak RSS and elapsed
   /usr/bin/time -f "%M\t%P\t%E" -o "$TMP_TIMEFILE" \
-    Rscript -e "library(anndataR); read_h5ad(commandArgs(trailingOnly=TRUE)[1])" "$filepath"
+    Rscript -e "library(anndataR); adata <- read_h5ad(commandArgs(trailingOnly=TRUE)[1])" "$filepath"
   exit_code=$?
 
   # Read time output: MaxRSS (KB), CPU percent, Elapsed
