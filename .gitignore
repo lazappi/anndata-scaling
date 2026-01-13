@@ -8,3 +8,4 @@ __pycache__/
 # Output files
 data/
 results/
+analysis/*.html

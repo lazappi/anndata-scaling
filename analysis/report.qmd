@@ -1,0 +1,213 @@
+---
+title: "AnnData scaling comparison"
+
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+    fig-width: 10
+    fig-height: 8
+
+knitr:
+  opts_chunk:
+    out.width: "100%"
+---
+
+```{r}
+#| label: libraries
+library(tidyverse)
+```
+
+```{r}
+#| label: load
+manifest_path <- here::here("data", "manifest.tsv")
+peak_py_path <- here::here("results", "load_python.tsv")
+peak_r_path <- here::here("results", "load_r.tsv")
+inmemory_py_path <- here::here("results", "inmemory_python.tsv")
+inmemory_r_path <- here::here("results", "inmemory_r.tsv")
+
+manifest <- read_tsv(
+  manifest_path,ssh-add ~/.ssh/id_ed25519
+    col_types = cols(
+    filename = col_character(),
+    series = col_character(),
+    n_obs = col_double(),
+    n_vars = col_double(),
+    density = col_double(),
+    nnz = col_double()
+  )
+)
+peak_py <- read_tsv(
+  peak_py_path,
+  col_types = cols(
+    filename = col_character(),
+    max_rss_kb = col_double(),
+    cpu_percent = col_character(),
+    elapsed = col_character(),
+    exit_code = col_double()
+  )
+) |>
+  mutate(language = "Python", type = "Peak") |>
+  select(
+    filename,
+    language,
+    type,
+    memory_kb = max_rss_kb
+  )
+peak_r <- read_tsv(
+  peak_r_path,
+  col_types = cols(
+    filename = col_character(),
+    max_rss_kb = col_double(),
+    cpu_percent = col_character(),
+    elapsed = col_character(),
+    exit_code = col_double()
+  )
+) |>
+  mutate(language = "R", type = "Peak") |>
+  select(
+    filename,
+    language,
+    type,
+    memory_kb = max_rss_kb
+  )
+inmemory_py <- read_tsv(
+  inmemory_py_path,
+  col_types = cols(
+    filename = col_character(),
+    size_kb = col_double(),
+    error = col_integer()
+  )
+) |>
+  mutate(language = "Python", type = "In-memory") |>
+  select(
+    filename,
+    language,
+    type,
+    memory_kb = size_kbssh-add ~/.ssh/id_ed25519
+  )
+inmemory_r <- read_tsv(
+  inmemory_r_path,
+  col_types = cols(
+    filename = col_character(),
+    size_kb = col_double(),
+    error = col_integer()
+  )
+) |>
+  mutate(language = "R", type = "In-memory") |>
+  select(
+    filename,
+    language,
+    type,
+    memory_kb = size_kb
+  )
+
+memory <- bind_rows(
+  peak_py,
+  peak_r,
+  inmemory_py,
+  inmemory_r
+)
+```
+
+## Series A — memory vs observations (20k variables)
+
+```{r}
+#| label: series-A
+ggplot(
+  manifest |>
+    filter(series == "A") |>
+    left_join(memory, by = "filename"),
+  aes(
+    x = n_obs,
+    y = memory_kb,
+    colour = language,
+    shape = type,
+    group = interaction(language, type)
+  )
+) +
+  geom_line() +
+  geom_point(size = 3, fill = "white", stroke = 2) +
+  scale_y_continuous(labels = scales::label_bytes(scale = 1000)) +
+  scale_shape_manual(values = c("circle filled", "triangle filled")) +
+  labs(
+    title = "Memory scaling with number of observations",
+    subtitle = "All files have 20,000 variables",
+    x = "Number of observations",
+    y = "Memory",
+    colour = "Language",
+    shape = "Type"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+## Series B — memory vs variables (50k observations)
+
+```{r}
+#| label: series-B
+ggplot(
+  manifest |>
+    filter(series == "B") |>
+    left_join(memory, by = "filename"),
+  aes(
+    x = n_vars,
+    y = memory_kb,
+    colour = language,
+    shape = type,
+    group = interaction(language, type)
+  )
+) +
+  geom_line() +
+  geom_point(size = 3, fill = "white", stroke = 2) +
+  scale_y_continuous(labels = scales::label_bytes(scale = 1000)) +
+  scale_shape_manual(values = c("circle filled", "triangle filled")) +
+  labs(
+    title = "Memory scaling with number of variables",
+    subtitle = "All files have 50,000 observations",
+    x = "Number of observations",
+    y = "Memory",
+    colour = "Language",
+    shape = "Type"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+## Overall - number of non-zero values
+
+```{r}
+#| label: overall
+ggplot(
+  manifest |>
+    select(-series) |>
+    distinct() |>
+    left_join(memory, by = "filename"),
+  aes(
+    x = nnz,
+    y = memory_kb,
+    colour = language,
+    shape = type,
+    group = interaction(language, type)
+  )
+) +
+  geom_line() +
+  geom_point(size = 3, fill = "white", stroke = 2) +
+  scale_y_continuous(labels = scales::label_bytes(scale = 1000)) +
+  scale_shape_manual(values = c("circle filled", "triangle filled")) +
+  labs(
+    title = "Memory scaling with matrix size",
+    x = "Number of non-zero values",
+    y = "Memory",
+    colour = "Language",
+    shape = "Type"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    legend.position = "bottom"
+  )
+```
